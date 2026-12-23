@@ -1,63 +1,36 @@
-# Object Detection with YOLO v8 & PyTorch
-*A beginner‑friendly project for detecting objects using YOLOv8 in PyTorch*
+# Face detection with YOLOv8
 
-## ✅ What this repository is
-This repo provides:
-- A working implementation of object detection using YOLOv8 and PyTorch.
-- A guide to follow along with the accompanying video tutorial.
-- Sample scripts, dataset structure, and instructions so you can get up and running quickly.
+I fine-tuned YOLOv8m to find faces in photos of people looking at the camera, then ran it on a live webcam feed.
 
-## 🔍 Key Highlights
-- **Simple setup**: Minimal dependencies, clear instructions.
-- **Fully worked‑example**: Scripts to train and test on a small face‑detection dataset (or your custom dataset).
-- **Beginner‑friendly**: No previous deep‑learning experience required — you’ll follow the tutorial step‑by‑step.
+After 100 epochs the model reached **0.995 mAP@50** and **0.834 mAP@50–95**. Those scores come from only **6 validation images**, and the saved training cache lists only 65 training images, so they say little about how it handles other photos. [Per-epoch results](runs/detect/train/results.csv)
 
-## 🛠️ What’s inside
-```
-├── train.py             # Script to train the YOLOv8 model
-├── test.py              # Script to test/detect objects on images or video
-├── data.yaml            # Data configuration file (classes, paths)
-├── classes.txt          # Text file listing class names
-├── requirements.txt     # Python dependencies
-└── runs/                 # Folder where training/detection outputs are saved
-    ├── detect/          # Outputs from detection runs
-    └── train/           # Training logs, weights, etc
-```
+![Predicted face boxes on the validation images.](runs/detect/train/val_batch0_pred.jpg)
 
-## 🚀 Getting Started
+## Run it
 
-### 1. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Prepare your dataset
-- Update `data.yaml` with your dataset paths and class names.
-- Ensure `classes.txt` lists each class name, one per line.
+**Detect faces with your webcam.** Download `best.pt` from [Google Drive](https://drive.google.com/drive/folders/1CvLAQ_0FusEeQwqocd2cYdS8ZmmRFrLC?usp=drive_link) into the repository root, then run:
 
-### 3. Train the model
 ```bash
-python train.py --data data.yaml --img 640 --epochs 50 --batch 16
+python test.py
 ```
-_You can adjust `--img`, `--epochs`, and `--batch` based on your machine._
 
-### 4. Run detection / inference
+It uses the default camera and shows detections above 0.5 confidence.
+
+**Train it again.** Download the [training images](https://drive.google.com/drive/folders/1jeqxCC95rG7J1vWiObhJ0hf9MYhnnP70?usp=drive_link) into `train/images/`, and change the `train` and `val` paths in `data.yaml` to match your computer. Then run:
+
 ```bash
-python test.py --weights runs/train/weights/best.pt --source path/to/images_or_video
+python train.py
 ```
-Output will be saved under `runs/detect/`.
 
-## 🎥 Video Tutorial
-Check out the accompanying tutorial video (link below) for a full walkthrough, step‑by‑step:  
-[Video Link Here] (insert your video link)
+The batch size, image size, and epoch count are set inside `train.py`.
 
-## 🧑‍💻 Why this approach?
-YOLOv8 is a state‑of‑the‑art, efficient object detector that is easy to use and high performing. PyTorch provides a flexible foundation for customising and extending detection workflows. This combination is ideal for beginners who want to build real‑world detection systems.
+## Files
 
-## 📋 License & Contributions
-Feel free to use, modify, and experiment. Pull requests are welcome.  
-If you find improvements or refinements – create an issue or submit a PR.
-
----
-
-⭐ If this project helps you — please give it a star!
+- `images.py` downloads photos from Bing to build a dataset.
+- `train/` and `val/` hold the labels, plus the six validation images.
+- `runs/detect/train/` has the training curves, confusion matrix, and sample predictions.
+- `data.yaml` lists a second class, `w`, which has no labeled examples.
